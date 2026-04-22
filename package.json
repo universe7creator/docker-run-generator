@@ -1,0 +1,6 @@
+{
+  "name": "docker-run-generator",
+  "version": "1.0.0",
+  "description": "Visual Docker run command builder with interactive UI",
+  "type": "module"
+}

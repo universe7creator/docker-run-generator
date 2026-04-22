@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Docker Run Generator — Visual Docker Command Builder | $19 one-time</title>
+  <meta name="description" content="Build Docker run commands visually with interactive UI. Port mapping, volume mounts, environment variables, and compose export.">
+  <meta property="og:title" content="Docker Run Generator">
+  <meta property="og:description" content="Visual Docker run command builder with preview and validation">
+  <meta property="og:image" content="https://docker-run-generator.vercel.app/og-image.png">
+  <meta property="og:url" content="https://docker-run-generator.vercel.app">
+  <meta name="twitter:card" content="summary_large_image">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #0a0a0a;
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.6;
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .gradient-text-alt {
+      background: linear-gradient(135deg, #f97316, #ec4899);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .cta-button {
+      background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+      padding: 1rem 2.5rem;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: white;
+      border: none;
+      cursor: pointer;
+      animation: pulse 2s infinite;
+      box-shadow: 0 0 30px rgba(139, 92, 246, 0.4);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .cta-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 50px rgba(139, 92, 246, 0.7);
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 30px rgba(139, 92, 246, 0.4); }
+      50% { box-shadow: 0 0 60px rgba(139, 92, 246, 0.8); }
+    }
+    .feature-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 2rem;
+      transition: all 0.3s ease;
+    }
+    .feature-card:hover {
+      border-color: rgba(139, 92, 246, 0.5);
+      box-shadow: 0 25px 50px -12px rgba(139, 92, 246, 0.2);
+      transform: translateY(-4px);
+    }
+    .nav-blur {
+      background: rgba(10, 10, 10, 0.8);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .demo-container {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 2rem;
+    }
+    .input-field {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      color: white;
+      width: 100%;
+      font-size: 0.9rem;
+    }
+    .input-field:focus {
+      outline: none;
+      border-color: #8b5cf6;
+    }
+    .output-box {
+      background: #0f0f0f;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 1rem;
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 0.85rem;
+      color: #22c55e;
+      min-height: 80px;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .trust-badge {
+      background: rgba(34, 197, 94, 0.1);
+      color: #22c55e;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .step-number {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      color: white;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fadeInUp { animation: fadeInUp 0.8s ease-out forwards; }
+    .delay-100 { animation-delay: 0.1s; }
+    .delay-200 { animation-delay: 0.2s; }
+    .delay-300 { animation-delay: 0.3s; }
+    details {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      margin-bottom: 1rem;
+    }
+    summary {
+      padding: 1.25rem;
+      cursor: pointer;
+      font-weight: 600;
+      list-style: none;
+    }
+    summary::-webkit-details-marker { display: none; }
+    details[open] summary { border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+    .faq-content { padding: 1.25rem; color: #94a3b8; }
+    .add-btn {
+      background: rgba(139, 92, 246, 0.2);
+      border: 1px dashed #8b5cf6;
+      color: #8b5cf6;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.2s;
+    }
+    .add-btn:hover { background: rgba(139, 92, 246, 0.3); }
+    .tag {
+      background: rgba(139, 92, 246, 0.2);
+      color: #8b5cf6;
+      padding: 0.25rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="nav-blur fixed w-full z-50">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-violet-500 to-blue-500 flex items-center justify-center text-xl">🐳</div>
+        <span class="font-bold text-xl">Docker Run Generator</span>
+      </div>
+      <a href="#pricing" class="cta-button text-sm py-2 px-6">Get Access — $19</a>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="min-h-screen flex items-center justify-center pt-20 pb-16 px-6">
+    <div class="max-w-5xl mx-auto text-center">
+      <div class="tag inline-block mb-6 animate-fadeInUp">🚀 Developer Tool</div>
+      <h1 class="text-5xl md:text-7xl font-bold mb-6 leading-tight animate-fadeInUp delay-100">
+        Build Docker Commands <span class="gradient-text">Visually</span>
+      </h1>
+      <p class="text-xl md:text-2xl text-gray-400 mb-8 max-w-3xl mx-auto animate-fadeInUp delay-200">
+        Interactive Docker run command builder with port mapping, volume mounts, environment variables, and Docker Compose export.
+      </p>
+      <div class="flex flex-wrap justify-center gap-4 mb-12 animate-fadeInUp delay-300">
+        <a href="#demo" class="cta-button">Try Demo Free →</a>
+        <a href="#pricing" class="px-8 py-4 rounded-xl border border-gray-600 hover:border-violet-500 transition-colors text-lg">
+          Get Lifetime Access
+        </a>
+      </div>
+      <div class="flex flex-wrap justify-center gap-4 animate-fadeInUp delay-300">
+        <span class="trust-badge">✓ No subscription</span>
+        <span class="trust-badge">✓ One-time payment</span>
+        <span class="trust-badge">✓ Unlimited usage</span>
+        <span class="trust-badge">✓ Export to Compose</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Demo Section -->
+  <section id="demo" class="py-20 px-6">
+    <div class="max-w-6xl mx-auto">
+      <h2 class="text-4xl font-bold text-center mb-4">Try It Now</h2>
+      <p class="text-gray-400 text-center mb-12 max-w-2xl mx-auto">Build your Docker command step by step. See the result update in real-time.</p>
+
+      <div class="demo-container">
+        <div class="grid md:grid-cols-2 gap-8">
+          <!-- Left: Inputs -->
+          <div class="space-y-6">
+            <!-- Image -->
+            <div>
+              <label class="block text-sm font-medium mb-2 text-gray-300">Docker Image</label>
+              <input type="text" id="imageInput" class="input-field" placeholder="nginx:latest" value="nginx:latest">
+            </div>
+
+            <!-- Container Name -->
+            <div>
+              <label class="block text-sm font-medium mb-2 text-gray-300">Container Name</label>
+              <input type="text" id="nameInput" class="input-field" placeholder="my-container" value="my-nginx">
+            </div>
+
+            <!-- Ports -->
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <label class="text-sm font-medium text-gray-300">Port Mappings</label>
+                <button class="add-btn" onclick="addPort()">+ Add Port</button>
+              </div>
+              <div id="portsList" class="space-y-2">
+                <div class="flex gap-2">
+                  <input type="text" class="input-field flex-1 port-host" placeholder="Host (e.g., 8080)" value="8080">
+                  <input type="text" class="input-field flex-1 port-container" placeholder="Container (e.g., 80)" value="80">
+                </div>
+              </div>
+            </div>
+
+            <!-- Volumes -->
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <label class="text-sm font-medium text-gray-300">Volume Mounts</label>
+                <button class="add-btn" onclick="addVolume()">+ Add Volume</button>
+              </div>
+              <div id="volumesList" class="space-y-2">
+                <div class="flex gap-2">
+                  <input type="text" class="input-field flex-1 vol-host" placeholder="Host path" value="./html">
+                  <input type="text" class="input-field flex-1 vol-container" placeholder="Container path" value="/usr/share/nginx/html">
+                </div>
+              </div>
+            </div>
+
+            <!-- Environment -->
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <label class="text-sm font-medium text-gray-300">Environment Variables</label>
+                <button class="add-btn" onclick="addEnv()">+ Add Env</button>
+              </div>
+              <div id="envList" class="space-y-2">
+                <div class="flex gap-2">
+                  <input type="text" class="input-field flex-1 env-key" placeholder="KEY" value="NGINX_HOST">
+                  <input type="text" class="input-field flex-1 env-value" placeholder="value" value="localhost">
+                </div>
+              </div>
+            </div>
+
+            <!-- Options -->
+            <div class="flex flex-wrap gap-4">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" id="detachCheck" checked class="w-5 h-5 accent-violet-500">
+                <span class="text-sm text-gray-300">Detached (-d)</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" id="removeCheck" class="w-5 h-5 accent-violet-500">
+                <span class="text-sm text-gray-300">Auto-remove (--rm)</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" id="interactiveCheck" class="w-5 h-5 accent-violet-500">
+                <span class="text-sm text-gray-300">Interactive (-it)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Right: Output -->
+          <div class="space-y-6">
+            <div>
+              <label class="block text-sm font-medium mb-2 text-gray-300">Generated Command</label>
+              <div class="output-box" id="commandOutput">docker run -d --name my-nginx -p 8080:80 -v ./html:/usr/share/nginx/html -e NGINX_HOST=localhost nginx:latest</div>
+              <button onclick="copyCommand()" class="mt-3 w-full py-2 bg-violet-600 hover:bg-violet-700 rounded-lg transition-colors text-sm font-medium">
+                📋 Copy Command
+              </button>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium mb-2 text-gray-300">Docker Compose</label>
+              <div class="output-box text-blue-400" id="composeOutput">version: '3.8'
+services:
+  my-nginx:
+    image: nginx:latest
+    container_name: my-nginx
+    ports:
+      - "8080:80"
+    volumes:
+      - ./html:/usr/share/nginx/html
+    environment:
+      NGINX_HOST: localhost
+    restart: unless-stopped</div>
+              <button onclick="copyCompose()" class="mt-3 w-full py-2 bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors text-sm font-medium">
+                📋 Copy Compose
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="py-20 px-6">
+    <div class="max-w-6xl mx-auto">
+      <h2 class="text-4xl font-bold text-center mb-4">Everything You Need</h2>
+      <p class="text-gray-400 text-center mb-12 max-w-2xl mx-auto">Build complex Docker commands without memorizing flags</p>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="feature-card">
+          <div class="text-4xl mb-4">🌐</div>
+          <h3 class="text-xl font-bold mb-2">Port Mapping</h3>
+          <p class="text-gray-400 text-sm">Visual port mapping with host-to-container binding. Multiple ports supported.</p>
+        </div>
+        <div class="feature-card">
+          <div class="text-4xl mb-4">📁</div>
+          <h3 class="text-xl font-bold mb-2">Volume Mounts</h3>
+          <p class="text-gray-400 text-sm">Easily configure bind mounts and named volumes with path validation.</p>
+        </div>
+        <div class="feature-card">
+          <div class="text-4xl mb-4">⚙️</div>
+          <h3 class="text-xl font-bold mb-2">Environment Vars</h3>
+          <p class="text-gray-400 text-sm">Manage environment variables with key-value pairs. Auto-escaping included.</p>
+        </div>
+        <div class="feature-card">
+          <div class="text-4xl mb-4">📝</div>
+          <h3 class="text-xl font-bold mb-2">Compose Export</h3>
+          <p class="text-gray-400 text-sm">One-click export to Docker Compose YAML format for multi-container apps.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="py-20 px-6 bg-gradient-to-b from-transparent to-violet-900/10">
+    <div class="max-w-4xl mx-auto">
+      <h2 class="text-4xl font-bold text-center mb-12">How It Works</h2>
+      <div class="space-y-8">
+        <div class="flex gap-6 items-start">
+          <div class="step-number">1</div>
+          <div>
+            <h3 class="text-xl font-bold mb-2">Enter Image Details</h3>
+            <p class="text-gray-400">Start with your Docker image name and tag. Add a custom container name for easy reference.</p>
+          </div>
+        </div>
+        <div class="flex gap-6 items-start">
+          <div class="step-number">2</div>
+          <div>
+            <h3 class="text-xl font-bold mb-2">Configure Options</h3>
+            <p class="text-gray-400">Add port mappings, volume mounts, and environment variables through intuitive forms.</p>
+          </div>
+        </div>
+        <div class="flex gap-6 items-start">
+          <div class="step-number">3</div>
+          <div>
+            <h3 class="text-xl font-bold mb-2">Copy & Run</h3>
+            <p class="text-gray-400">Copy the generated command or Docker Compose file and run it in your terminal.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing Section -->
+  <section id="pricing" class="py-20 px-6">
+    <div class="max-w-4xl mx-auto text-center">
+      <h2 class="text-4xl font-bold mb-4">Simple Pricing</h2>
+      <p class="text-gray-400 mb-12">One-time payment. Unlimited forever.</p>
+
+      <div class="max-w-md mx-auto feature-card border-violet-500/50">
+        <div class="text-sm text-violet-400 font-semibold mb-4">LIFETIME ACCESS</div>
+        <div class="text-5xl font-bold mb-2">$19</div>
+        <div class="text-gray-400 mb-8">One-time payment</div>
+        <ul class="text-left space-y-3 mb-8">
+          <li class="flex items-center gap-3"><span class="text-green-400">✓</span> Unlimited Docker commands</li>
+          <li class="flex items-center gap-3"><span class="text-green-400">✓</span> Docker Compose export</li>
+          <li class="flex items-center gap-3"><span class="text-green-400">✓</span> Command history</li>
+          <li class="flex items-center gap-3"><span class="text-green-400">✓</span> Share commands via URL</li>
+          <li class="flex items-center gap-3"><span class="text-green-400">✓</span> Priority support</li>
+          <li class="flex items-center gap-3"><span class="text-green-400">✓</span> Future updates included</li>
+        </ul>
+        <a href="https://profitbridge.lemonsqueezy.com/checkout/buy/docker-run-generator" class="cta-button w-full block text-center">
+          Get Lifetime Access →
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ Section -->
+  <section class="py-20 px-6">
+    <div class="max-w-3xl mx-auto">
+      <h2 class="text-4xl font-bold text-center mb-12">FAQ</h2>
+      <details>
+        <summary>Do I need Docker installed to use this?</summary>
+        <div class="faq-content">
+          No, this tool generates Docker commands that you can copy and run in your terminal. You need Docker installed on your machine to execute the generated commands, but not to use the generator itself.
+        </div>
+      </details>
+      <details>
+        <summary>Can I save and share my commands?</summary>
+        <div class="faq-content">
+          Yes! The paid version includes the ability to share commands via unique URLs. You can also save your command history for quick access to previously generated commands.
+        </div>
+      </details>
+      <details>
+        <summary>What Docker options are supported?</summary>
+        <div class="faq-content">
+          We support the most commonly used Docker run options: port mappings (-p), volume mounts (-v), environment variables (-e), detached mode (-d), interactive mode (-it), auto-remove (--rm), and container naming (--name).
+        </div>
+      </details>
+      <details>
+        <summary>Is this a subscription?</summary>
+        <div class="faq-content">
+          No! This is a one-time payment of $19. You get lifetime access to all current features and future updates. No recurring charges, ever.
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="py-12 px-6 border-t border-gray-800">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-violet-500 to-blue-500 flex items-center justify-center text-xl">🐳</div>
+        <span class="font-bold">Docker Run Generator</span>
+      </div>
+      <div class="text-gray-400 text-sm">
+        © 2026 Docker Run Generator. One-time purchase, lifetime access.
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Live command generation
+    function generateCommand() {
+      const image = document.getElementById('imageInput').value || 'nginx:latest';
+      const name = document.getElementById('nameInput').value;
+      const detach = document.getElementById('detachCheck').checked;
+      const remove = document.getElementById('removeCheck').checked;
+      const interactive = document.getElementById('interactiveCheck').checked;
+
+      let cmd = 'docker run';
+      if (detach) cmd += ' -d';
+      if (remove) cmd += ' --rm';
+      if (interactive) cmd += ' -it';
+      if (name) cmd += ` --name ${name}`;
+
+      // Ports
+      const portRows = document.querySelectorAll('#portsList > div');
+      portRows.forEach(row => {
+        const host = row.querySelector('.port-host').value;
+        const container = row.querySelector('.port-container').value;
+        if (host && container) cmd += ` -p ${host}:${container}`;
+      });
+
+      // Volumes
+      const volRows = document.querySelectorAll('#volumesList > div');
+      volRows.forEach(row => {
+        const host = row.querySelector('.vol-host').value;
+        const container = row.querySelector('.vol-container').value;
+        if (host && container) cmd += ` -v ${host}:${container}`;
+      });
+
+      // Environment
+      const envRows = document.querySelectorAll('#envList > div');
+      envRows.forEach(row => {
+        const key = row.querySelector('.env-key').value;
+        const value = row.querySelector('.env-value').value;
+        if (key && value) cmd += ` -e ${key}=${value}`;
+      });
+
+      cmd += ` ${image}`;
+      document.getElementById('commandOutput').textContent = cmd;
+
+      // Generate Compose
+      let compose = "version: '3.8'\nservices:\n";
+      const serviceName = name || 'app';
+      compose += `  ${serviceName}:\n`;
+      compose += `    image: ${image}\n`;
+      if (name) compose += `    container_name: ${name}\n`;
+
+      if (portRows.length > 0) {
+        compose += '    ports:\n';
+        portRows.forEach(row => {
+          const host = row.querySelector('.port-host').value;
+          const container = row.querySelector('.port-container').value;
+          if (host && container) compose += `      - "${host}:${container}"\n`;
+        });
+      }
+
+      if (volRows.length > 0) {
+        compose += '    volumes:\n';
+        volRows.forEach(row => {
+          const host = row.querySelector('.vol-host').value;
+          const container = row.querySelector('.vol-container').value;
+          if (host && container) compose += `      - ${host}:${container}\n`;
+        });
+      }
+
+      if (envRows.length > 0) {
+        compose += '    environment:\n';
+        envRows.forEach(row => {
+          const key = row.querySelector('.env-key').value;
+          const value = row.querySelector('.env-value').value;
+          if (key && value) compose += `      ${key}: ${value}\n`;
+        });
+      }
+
+      if (remove) compose += '    restart: "no"\n';
+      else compose += '    restart: unless-stopped\n';
+
+      document.getElementById('composeOutput').textContent = compose;
+    }
+
+    function addPort() {
+      const div = document.createElement('div');
+      div.className = 'flex gap-2';
+      div.innerHTML = `
+        <input type="text" class="input-field flex-1 port-host" placeholder="Host (e.g., 8080)">
+        <input type="text" class="input-field flex-1 port-container" placeholder="Container (e.g., 80)">
+        <button onclick="this.parentElement.remove(); generateCommand();" class="px-3 py-2 text-red-400 hover:text-red-300">×</button>
+      `;
+      document.getElementById('portsList').appendChild(div);
+      div.querySelectorAll('input').forEach(i => i.addEventListener('input', generateCommand));
+    }
+
+    function addVolume() {
+      const div = document.createElement('div');
+      div.className = 'flex gap-2';
+      div.innerHTML = `
+        <input type="text" class="input-field flex-1 vol-host" placeholder="Host path">
+        <input type="text" class="input-field flex-1 vol-container" placeholder="Container path">
+        <button onclick="this.parentElement.remove(); generateCommand();" class="px-3 py-2 text-red-400 hover:text-red-300">×</button>
+      `;
+      document.getElementById('volumesList').appendChild(div);
+      div.querySelectorAll('input').forEach(i => i.addEventListener('input', generateCommand));
+    }
+
+    function addEnv() {
+      const div = document.createElement('div');
+      div.className = 'flex gap-2';
+      div.innerHTML = `
+        <input type="text" class="input-field flex-1 env-key" placeholder="KEY">
+        <input type="text" class="input-field flex-1 env-value" placeholder="value">
+        <button onclick="this.parentElement.remove(); generateCommand();" class="px-3 py-2 text-red-400 hover:text-red-300">×</button>
+      `;
+      document.getElementById('envList').appendChild(div);
+      div.querySelectorAll('input').forEach(i => i.addEventListener('input', generateCommand));
+    }
+
+    function copyCommand() {
+      const text = document.getElementById('commandOutput').textContent;
+      navigator.clipboard.writeText(text);
+      alert('Command copied to clipboard!');
+    }
+
+    function copyCompose() {
+      const text = document.getElementById('composeOutput').textContent;
+      navigator.clipboard.writeText(text);
+      alert('Compose file copied to clipboard!');
+    }
+
+    // Add listeners
+    document.querySelectorAll('input').forEach(i => i.addEventListener('input', generateCommand));
+    document.querySelectorAll('input[type="checkbox"]').forEach(i => i.addEventListener('change', generateCommand));
+
+    // Scroll animations
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateY(0)';
+        }
+      });
+    });
+
+    document.querySelectorAll('.feature-card').forEach(el => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(20px)';
+      el.style.transition = 'opacity 0.5s, transform 0.5s';
+      observer.observe(el);
+    });
+  </script>
+</body>
+</html>

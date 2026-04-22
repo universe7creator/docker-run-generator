@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Docker Run Generator | Visual Command Builder</title>
+  <meta name="description" content="Visual Docker run command builder with preview and validation. Generate complex Docker commands with port mapping, volumes, and environment variables.">
+  <meta name="keywords" content="docker, run, command, generator, builder, visual, port mapping, volume, environment variables, container">
+  <meta property="og:title" content="Docker Run Generator">
+  <meta property="og:description" content="Visual Docker run command builder with preview and validation">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://og-forge.vercel.app/api/og?title=Docker%20Run%20Generator&description=Visual%20Command%20Builder">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://docker-run-generator.vercel.app">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          animation: { 'fade-in': 'fadeIn 0.5s ease-out', 'slide-up': 'slideUp 0.5s ease-out', 'pulse-glow': 'pulseGlow 2s ease-in-out infinite' },
+          keyframes: { fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } }, slideUp: { '0%': { opacity: '0', transform: 'translateY(20px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } }, pulseGlow: { '0%, 100%': { boxShadow: '0 0 20px rgba(59, 130, 246, 0.3)' }, '50%': { boxShadow: '0 0 40px rgba(59, 130, 246, 0.6)' } } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background: #0a0a0a; color: #fff; }
+    .glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
+    .gradient-text { background: linear-gradient(135deg, #3b82f6 0%, #06b6d4 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .glow-button { box-shadow: 0 0 20px rgba(59, 130, 246, 0.4); transition: all 0.3s ease; }
+    .glow-button:hover { box-shadow: 0 0 40px rgba(59, 130, 246, 0.6); transform: translateY(-2px); }
+    .feature-card:hover { transform: translateY(-5px); border-color: rgba(59, 130, 246, 0.5); }
+  </style>
+</head>
+<body class="font-sans antialiased">
+  <!-- Hero Section -->
+  <section class="relative min-h-screen flex items-center justify-center px-6 py-20 overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-br from-blue-900/20 via-cyan-900/10 to-transparent"></div>
+    <div class="absolute top-1/4 right-1/4 w-96 h-96 bg-blue-600/20 rounded-full blur-3xl"></div>
+    <div class="absolute bottom-1/4 left-1/4 w-96 h-96 bg-cyan-600/20 rounded-full blur-3xl"></div>
+
+    <div class="relative z-10 max-w-5xl mx-auto text-center">
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass mb-8 animate-fade-in">
+        <span class="w-2 h-2 bg-blue-400 rounded-full animate-pulse"></span>
+        <span class="text-sm text-gray-300">Visual Command Builder</span>
+      </div>
+
+      <h1 class="text-5xl md:text-7xl font-bold mb-6 animate-slide-up">
+        <span class="gradient-text">Docker Run</span> Generator
+      </h1>
+
+      <p class="text-xl md:text-2xl text-gray-400 mb-12 max-w-3xl mx-auto animate-slide-up" style="animation-delay: 0.1s">
+        Build complex Docker commands visually. No more syntax errors.
+        Port mapping, volumes, env vars — all with live preview.
+      </p>
+
+      <div class="flex flex-col sm:flex-row gap-4 justify-center mb-16 animate-slide-up" style="animation-delay: 0.2s">
+        <button class="glow-button px-8 py-4 bg-blue-600 rounded-xl font-semibold text-lg">
+          Get Pro Access — $19
+        </button>
+        <button class="px-8 py-4 glass rounded-xl font-semibold text-lg hover:bg-white/5 transition-colors">
+          Try Demo
+        </button>
+      </div>
+
+      <!-- Demo Preview -->
+      <div class="glass rounded-2xl p-6 md:p-8 max-w-4xl mx-auto animate-slide-up" style="animation-delay: 0.3s">
+        <div class="flex items-center gap-2 mb-4">
+          <div class="w-3 h-3 rounded-full bg-red-500"></div>
+          <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+          <div class="w-3 h-3 rounded-full bg-green-500"></div>
+          <span class="ml-4 text-sm text-gray-500">docker run command preview</span>
+        </div>
+        <div class="bg-black/50 rounded-xl p-6 font-mono text-left text-sm overflow-x-auto">
+          <div class="text-gray-500 mb-2"># Generated command</div>
+          <div>
+            <span class="text-blue-400">docker</span>
+            <span class="text-cyan-400">run</span>
+            <span class="text-yellow-400">-d</span>
+            <span class="text-green-400">--name</span> <span class="text-white">myapp</span>
+            <span class="text-purple-400">-p</span> <span class="text-white">3000:3000</span>
+            <span class="text-orange-400">-v</span> <span class="text-white">$(pwd):/app</span>
+            <span class="text-pink-400">-e</span> <span class="text-white">NODE_ENV=production</span>
+            <span class="text-red-400">--restart</span> <span class="text-white">unless-stopped</span>
+            <span class="text-blue-300">node:18-alpine</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="py-24 px-6">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-16">
+        <h2 class="text-3xl md:text-4xl font-bold mb-4">Powerful Features</h2>
+        <p class="text-gray-400">Everything you need for Docker command generation</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="glass rounded-2xl p-6 feature-card transition-all duration-300">
+          <div class="w-12 h-12 bg-blue-600/20 rounded-xl flex items-center justify-center mb-4">
+            <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+          </div>
+          <h3 class="text-xl font-semibold mb-2">Visual Builder</h3>
+          <p class="text-gray-400">Point-and-click interface to build complex Docker commands without memorizing flags</p>
+        </div>
+
+        <div class="glass rounded-2xl p-6 feature-card transition-all duration-300">
+          <div class="w-12 h-12 bg-cyan-600/20 rounded-xl flex items-center justify-center mb-4">
+            <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
+          </div>
+          <h3 class="text-xl font-semibold mb-2">Port Mapping Helper</h3>
+          <p class="text-gray-400">Visual port mapping with conflict detection and auto-suggestions</p>
+        </div>
+
+        <div class="glass rounded-2xl p-6 feature-card transition-all duration-300">
+          <div class="w-12 h-12 bg-green-600/20 rounded-xl flex items-center justify-center mb-4">
+            <svg class="w-6 h-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+          </div>
+          <h3 class="text-xl font-semibold mb-2">Volume Mount Generator</h3>
+          <p class="text-gray-400">Easy volume mounting with path validation and bind mount helpers</p>
+        </div>
+
+        <div class="glass rounded-2xl p-6 feature-card transition-all duration-300">
+          <div class="w-12 h-12 bg-purple-600/20 rounded-xl flex items-center justify-center mb-4">
+            <svg class="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+          </div>
+          <h3 class="text-xl font-semibold mb-2">Env Variable Manager</h3>
+          <p class="text-gray-400">Manage environment variables with templates for common databases and services</p>
+        </div>
+
+        <div class="glass rounded-2xl p-6 feature-card transition-all duration-300">
+          <div class="w-12 h-12 bg-orange-600/20 rounded-xl flex items-center justify-center mb-4">
+            <svg class="w-6 h-6 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+          </div>
+          <h3 class="text-xl font-semibold mb-2">Compose Export</h3>
+          <p class="text-gray-400">Export your command to docker-compose.yml format with one click</p>
+        </div>
+
+        <div class="glass rounded-2xl p-6 feature-card transition-all duration-300">
+          <div class="w-12 h-12 bg-pink-600/20 rounded-xl flex items-center justify-center mb-4">
+            <svg class="w-6 h-6 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          </div>
+          <h3 class="text-xl font-semibold mb-2">Syntax Validation</h3>
+          <p class="text-gray-400">Real-time validation catches errors before you run the command</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing Section -->
+  <section class="py-24 px-6">
+    <div class="max-w-4xl mx-auto">
+      <div class="glass rounded-3xl p-8 md:p-12 text-center relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-br from-blue-600/20 to-cyan-600/20"></div>
+        <div class="relative z-10">
+          <h2 class="text-3xl md:text-4xl font-bold mb-4">Simple Pricing</h2>
+          <p class="text-gray-400 mb-8">One-time purchase, lifetime access</p>
+
+          <div class="text-6xl font-bold mb-4">$19</div>
+          <p class="text-gray-500 mb-8">One-time payment • No subscription</p>
+
+          <ul class="text-left max-w-md mx-auto space-y-3 mb-8">
+            <li class="flex items-center gap-3"><svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>Unlimited command generation</li>
+            <li class="flex items-center gap-3"><svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>All Docker flags supported</li>
+            <li class="flex items-center gap-3"><svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>Compose file export</li>
+            <li class="flex items-center gap-3"><svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>Command templates library</li>
+            <li class="flex items-center gap-3"><svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>Lifetime updates</li>
+          </ul>
+
+          <button class="glow-button w-full max-w-md px-8 py-4 bg-blue-600 rounded-xl font-semibold text-lg">
+            Get Pro Access Now
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ Section -->
+  <section class="py-24 px-6">
+    <div class="max-w-4xl mx-auto">
+      <h2 class="text-3xl md:text-4xl font-bold text-center mb-12">Frequently Asked Questions</h2>
+      <div class="space-y-4">
+        <div class="glass rounded-xl p-6">
+          <h3 class="text-lg font-semibold mb-2">Is this a Docker client?</h3>
+          <p class="text-gray-400">No, this is a command generator. It creates valid Docker commands that you can copy and run in your terminal. It doesn't execute commands itself.</p>
+        </div>
+        <div class="glass rounded-xl p-6">
+          <h3 class="text-lg font-semibold mb-2">Can I export to docker-compose?</h3>
+          <p class="text-gray-400">Yes! The Pro version includes one-click export to docker-compose.yml format with proper YAML formatting.</p>
+        </div>
+        <div class="glass rounded-xl p-6">
+          <h3 class="text-lg font-semibold mb-2">Does it validate my commands?</h3>
+          <p class="text-gray-400">Absolutely. Real-time validation catches common mistakes like invalid port formats, missing image names, and incorrect flag combinations.</p>
+        </div>
+        <div class="glass rounded-xl p-6">
+          <h3 class="text-lg font-semibold mb-2">Are there templates for common services?</h3>
+          <p class="text-gray-400">Yes, the Pro version includes templates for popular services like MySQL, PostgreSQL, Redis, Nginx, and more.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="py-12 px-6 border-t border-white/10">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+      <p class="text-gray-500"> 2026 Docker Run Generator. All rights reserved.</p>
+      <div class="flex gap-6">
+        <a href="#" class="text-gray-500 hover:text-white transition-colors">Privacy</a>
+        <a href="#" class="text-gray-500 hover:text-white transition-colors">Terms</a>
+        <a href="#" class="text-gray-500 hover:text-white transition-colors">Contact</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

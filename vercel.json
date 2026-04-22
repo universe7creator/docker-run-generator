@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "functions": {
+    "api/process.js": {
+      "maxDuration": 30
+    }
+  },
+  "rewrites": [
+    { "source": "/api/process", "destination": "/api/process.js" },
+    { "source": "/api/health", "destination": "/api/health.js" },
+    { "source": "/api/webhook", "destination": "/api/webhook.js" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "X-XSS-Protection", "value": "1; mode=block" }
+      ]
+    }
+  ]
+}

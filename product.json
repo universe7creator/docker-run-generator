@@ -1,0 +1,21 @@
+{
+  "name": "Docker Run Generator",
+  "slug": "docker-run-generator",
+  "description": "Visual Docker run command builder with interactive UI, port mapping, volume mounts, and environment variable management",
+  "price": "$19",
+  "status": "building",
+  "category": "Developer Tools",
+  "features": [
+    "Visual command builder UI",
+    "Port mapping helper",
+    "Volume mount generator",
+    "Environment variable manager",
+    "Compose file export"
+  ],
+  "tech_stack": ["Vanilla JS", "Vercel"],
+  "estimated_build_time": "50 min",
+  "created_at": "2026-04-21",
+  "batch": 27,
+  "vercel_url": null,
+  "checkout_url": null
+}
